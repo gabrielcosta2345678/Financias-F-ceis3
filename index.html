@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Finanças Fáceis</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f5f9fd; padding: 0; margin: 0; }
+    .container { max-width: 500px; margin: 40px auto; background: #fff; border-radius: 10px; box-shadow: 0 0 12px #d1e3ee; padding: 30px;}
+    h1 { color: #0064a8; }
+    label, input { display: block; width: 100%; margin-bottom:10px; }
+    button { background: #13c36e; color: #fff; border: none; padding:10px 20px; border-radius:5px; font-weight: bold; cursor: pointer; margin-top:5px; }
+    canvas { margin-top: 30px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Finanças Fáceis</h1>
+  <form id="financeForm">
+    <label for="salario">Salário mensal:</label>
+    <input type="number" id="salario" required>
+    <label for="pessoas">Número de pessoas:</label>
+    <input type="number" id="pessoas" min="1" required>
+    <label for="governo">Recebe do governo:</label>
+    <input type="number" id="governo" value="0" required>
+    <button type="submit">Exibir Gráfico</button>
+  </form>
+  <canvas id="chart"></canvas>
+</div>
+<script>
+document.getElementById('financeForm').addEventListener('submit', function(e){
+  e.preventDefault();
+
+  const salario = Number(document.getElementById('salario').value);
+  const pessoas = Number(document.getElementById('pessoas').value);
+  const governo = Number(document.getElementById('governo').value);
+  const renda = salario + governo;
+
+  // Cálculo dos gastos efetivos (segundo suas regras)
+  // Alimentação: 23% do salário, limitado a 430 por pessoa
+  let alimentacao = 0.23 * salario;
+  alimentacao = Math.min(alimentacao, 430 * pessoas);
+
+  // Moradia: 25% da renda
+  let moradia = 0.25 * renda;
+
+  // Higiene: 50 (limpeza) + 50 × pessoa (pessoal)
+  let higiene = 50 + 50 * pessoas;
+
+  // Educação: 20% da renda
+  let educacao = 0.20 * renda;
+
+  // Transporte: 15% da renda
+  let transporte = 0.15 * renda;
+
+  // Saúde: 13% da renda
+  let saude = 0.13 * renda;
+
+  // Lazer = resto
+  let lazer = renda - (alimentacao + moradia + higiene + educacao + transporte + saude);
+
+  // Valores ideais conforme suas metas
+  let ideal_alimentacao = 350 * pessoas;
+  let ideal_moradia = 0.25 * renda;
+  let ideal_higiene = 50 + 50 * pessoas;
+  let ideal_educacao = 400;
+  let ideal_transporte = 300;
+  let ideal_saude = 260;
+
+  // Criação do gráfico
+  const ctx = document.getElementById('chart').getContext('2d');
+  if (window.bar) window.bar.destroy();
+  window.bar = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Alimentação', 'Moradia', 'Higiene', 'Educação', 'Transporte', 'Saúde', 'Lazer'],
+      datasets: [
+        {
+          label: 'Gasto Real',
+          backgroundColor: '#00a8e8',
+          data: [alimentacao, moradia, higiene, educacao, transporte, saude, lazer]
+        },
+        {
+          label: 'Ideal',
+          backgroundColor: '#13c36e',
+          data: [ideal_alimentacao, ideal_moradia, ideal_higiene, ideal_educacao, ideal_transporte, ideal_saude, 0]
+        }
+      ]
+    },
+    options: {
+      plugins: {
+        legend: { display: true }
+      },
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
